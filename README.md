@@ -1,4 +1,4 @@
-# `digweb.ps1` — PowerShell DNS, DNSSEC & SSL Diagnostic Tool
+# `dns-check.ps1` — PowerShell DNS, DNSSEC & SSL Diagnostic Tool
 
 A zero-dependency, single-file PowerShell equivalent of **DigWebInterface** with built-in **HTTPS/SSL certificate inspection**. Designed for Windows administrators, DevOps engineers, and webmasters who want fast, color-coded DNS and TLS diagnostics without installing WSL, BIND `dig`, or third-party modules.
 
