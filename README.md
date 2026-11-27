@@ -1,97 +1,67 @@
-# DNS & SSL Diagnostic Tool for Windows
+# NetOps Toolkit
 
-A single-file, zero-configuration Windows PowerShell diagnostic tool for inspecting **DNS**, **DNSSEC**, **CAA (Type 257)**, **DMARC**, and **HTTPS/SSL certificates**.
+A zero-dependency, open-source **Windows PowerShell** diagnostic suite for IT support specialists, sysadmins, and web developers. Double-click to run locally—no installation, no backend servers, and no ExecutionPolicy configuration required.
 
-Designed as a self-contained `.cmd` + PowerShell hybrid launcher so it **works immediately on any Windows PC** — even when PowerShell script execution (`ExecutionPolicy`) is restricted.
+![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?style=flat-square)
+![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%207%2B-5391FE?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
 ---
 
 ## Features
 
-- **Double-Click Ready**: Opens PowerShell automatically with a clean Windows GUI popup to enter the domain name — no manual terminal setup required.
-- **Zero ExecutionPolicy Hassle**: Launches via `-ExecutionPolicy Bypass` in memory, so it works out of the box without admin rights or policy changes.
-- **Comprehensive DNS Inspection**: Queries `SOA`, `NS`, `A`, `AAAA`, `CNAME`, `MX`, `TXT`, `_dmarc`, `www`, plus DNSSEC (`DNSKEY`, `DS`, `NSEC3PARAM`, `RRSIG`).
-- **Native UDP CAA Lookup**: Sends a raw EDNS0/DNSSEC-enabled UDP packet to query `CAA` (Type 257) records directly.
-- **HTTPS & SSL Certificate Check**: Verifies HTTP status, TLS protocol version, certificate subject, issuer, and expiration countdown (including invalid or self-signed certificates).
-- **Dual Mode**: Use the GUI dialog on double-click, or pass arguments directly in PowerShell/CMD for fast CLI workflows.
+| Option | Module | What It Does |
+| :---: | :--- | :--- |
+| **1** | **Full DNS Overview** | Fetches `A`, `AAAA`, `CNAME`, `MX`, `NS`, `TXT`, `SOA`, `CAA`, and `DS` (DNSSEC) records in one clean view. |
+| **2** | **Unique Record Lookup** | Query any single record type (`A`, `TXT`, `MX`, `PTR`, `SRV`, etc.) against default DNS or a specific resolver IP (`1.1.1.1`, `8.8.8.8`, etc.). |
+| **3** | **DNS Propagation & Live Watch** | Checks authoritative NS + 8 global public resolvers simultaneously, validates against an expected target value, calculates remaining TTL, and supports auto-refresh Watch Mode with completion beep. |
+| **4** | **Email Auth Auditor** | Audits `MX`, `SPF` (including recursive **RFC 7208 10-DNS-lookup limit** counting), `DMARC`, `DKIM` (auto-probes common selectors or custom selector), `MTA-STS`, and `BIMI`. |
+| **5** | **Email Header Forensics** | Parses raw headers from clipboard, `.eml`/`.txt` files, or manual paste. Reconstructs the chronological server hop timeline with per-hop delays, checks `From`/`Return-Path`/`Reply-To` alignment, parses `Authentication-Results`, and runs `PTR` lookup on the originating IP. |
+| **6** | **SSL & HTTP Security Audit** | Inspects live TLS certificates on port 443 (issuer, expiry countdown, SANs, protocol), traces full `HTTP -> HTTPS` redirect chains, and audits security headers (`HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`). |
+| **7** | **RDAP / WHOIS Domain Radar** | Queries modern JSON RDAP registries (including `.pl` and global TLDs) for registrar, expiration countdown, nameservers, DNSSEC status, and plain-English translations of EPP status/lock codes. |
+| **C / S** | **Client Summary & Export** | Press **`C`** after any check to copy a plain-English summary straight to your clipboard, or **`S`** to save the full report to `exports/`. |
 
 ---
 
-## Quick Start
+## Quick Start (2-Click Run)
 
-### Option 1: Double-Click (GUI Mode)
+1. Download or clone this repository.
+2. Double-click **`Start-NetOpsToolkit.bat`**.
+3. Pick a module (`1`–`7`) and enter a domain.
 
-1. Double-click `dns-check.cmd`.
-2. A PowerShell window opens and displays the **Domain Name** input window.
-3. Enter a domain (e.g., `example.com`), optionally choose a DNS server or toggle flags, and click **Check Domain** (or press **Enter**).
-4. Review the color-coded results in the PowerShell console. Press **Enter** to check another domain, **R** to re-run, or **Q** to exit.
-
-### Option 2: Command-Line (PowerShell or CMD)
-
-```powershell
-# Basic lookup (uses 8.8.8.8 by default)
-.\dns-check.cmd example.com
-
-# Query a specific DNS server
-.\dns-check.cmd example.com 1.1.1.1
-.\dns-check.cmd example.com ns1.example.com
-
-# Hide DNSSEC RRSIG records for cleaner output
-.\dns-check.cmd example.com -NoSig
-
-# Skip the HTTPS/SSL check
-.\dns-check.cmd example.com -NoHttps
-
-# Optional: register a global 'dns-check' alias in your PowerShell profile
-.\dns-check.cmd -Install
-```
-
----
-
-## How to Upload Both Files to GitHub
-
-You can upload `dns-check.cmd` and `README.md` to a new GitHub repository using either the GitHub website or Git on the command line.
-
-### Method 1: Upload via GitHub Web Browser (Easiest)
-
-1. Sign in to [GitHub](https://github.com) and click **+** (top right) -> **New repository**.
-2. Enter a repository name (for example, `dns-check-tool`), choose **Public** or **Private**, and leave the checkboxes ("Add a README file", etc.) **unchecked**.
-3. Click **Create repository**.
-4. On the new repository page, click **uploading an existing file**.
-5. Drag and drop both `dns-check.cmd` and `README.md` into the upload area.
-6. Enter a commit message (e.g., `Initial commit: add dns-check tool and README`) and click **Commit changes**.
-
-### Method 2: Upload via Git CLI (PowerShell / Terminal)
-
-1. Create an empty repository on GitHub (do **not** initialize it with a README).
-2. Open PowerShell in the folder containing `dns-check.cmd` and `README.md`.
-3. Run the following commands (replace `<your-username>` and `<repo-name>` with your own):
-
-```powershell
-git init
-git add dns-check.cmd README.md
-git commit -m "Initial commit: add DNS & SSL diagnostic tool"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<repo-name>.git
-git push -u origin main
-```
-
-> **Tip:** To update the repository later after editing a file, run:
-> ```powershell
-> git add .
-> git commit -m "Update tool"
-> git push
-> ```
+> **Why a `.bat` launcher?** Windows blocks double-clicking `.ps1` scripts by default due to PowerShell's ExecutionPolicy. `Start-NetOpsToolkit.bat` safely invokes PowerShell with `-ExecutionPolicy Bypass` for that single session only—no system settings are modified and no Administrator privileges are needed.
 
 ---
 
 ## Requirements
 
-- Windows 10 or Windows 11 (uses built-in Windows PowerShell 5.1 and `.NET` / `System.Windows.Forms`).
-- No external modules, third-party packages, or administrator privileges required.
+- Windows 10 or Windows 11 (uses built-in **PowerShell 5.1** or **PowerShell 7+**)
+- Internet access (uses native DNS + DNS-over-HTTPS fallback)
+- Zero third-party modules or API keys required
+
+---
+
+## Project Structure
+
+```text
+NetOps-Toolkit/
+├── Start-NetOpsToolkit.bat   # 2-click Windows launcher
+├── NetOpsToolkit.ps1         # Main self-contained PowerShell application
+├── README.md                 # Documentation
+├── LICENSE                   # MIT License
+└── .gitignore                # Excludes generated exports/ reports
+```
+
+---
+
+## Roadmap
+
+- [ ] Standalone single-file HTML/JS web version for browser deployment
+- [ ] Batch domain scanning from CSV/TXT list
+- [ ] Optional JSON export format
 
 ---
 
 ## License
 
-Free to use, modify, and distribute under the MIT License.
+Released under the [MIT License](LICENSE). Free to use, modify, and share.
