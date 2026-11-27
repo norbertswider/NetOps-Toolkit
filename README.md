@@ -1,100 +1,97 @@
-# `dns-check.ps1` — PowerShell DNS, DNSSEC & SSL Diagnostic Tool
+# DNS & SSL Diagnostic Tool for Windows
 
-A zero-dependency, single-file PowerShell equivalent of **DigWebInterface** with built-in **HTTPS/SSL certificate inspection**. Designed for Windows administrators, DevOps engineers, and webmasters who want fast, color-coded DNS and TLS diagnostics without installing WSL, BIND `dig`, or third-party modules.
+A single-file, zero-configuration Windows PowerShell diagnostic tool for inspecting **DNS**, **DNSSEC**, **CAA (Type 257)**, **DMARC**, and **HTTPS/SSL certificates**.
 
----
-
-## ✨ Features
-
-* **Full DNS & DNSSEC Resolution:** Queries `SOA`, `NS`, `A`, `AAAA`, `CNAME`, `MX`, `TXT` (SPF), `DNSKEY`, `DS`, `NSEC3PARAM`, `_dmarc`, and `www` records with `+dnssec` enabled.
-* **Native UDP `CAA` Lookup (Type 257):** Bypasses Windows PowerShell's `Resolve-DnsName` limitation (which lacks `CAA` support) by crafting a raw EDNS0/DNSSEC-OK UDP packet on port 53.
-* **Color-Coded Terminal Output:** Highlights core records (`MX`, `TXT`, `CAA`, `DNSKEY`, `DS`) while dimming cryptographic `RRSIG` signatures in gray for instant readability.
-* **Deep HTTPS & SSL/TLS Inspector:** Checks HTTP status codes and opens a direct `SslStream` socket to inspect the server's TLS protocol version, certificate `Subject`, `Issuer`, and expiration countdown—even when the certificate is untrusted, expired, or mismatched.
-* **One-Command Installation (`-Install`):** Automatically configures `RemoteSigned` execution policy for the current user, unblocks the file, and registers a global `digweb` alias in your PowerShell `$PROFILE`.
+Designed as a self-contained `.cmd` + PowerShell hybrid launcher so it **works immediately on any Windows PC** — even when PowerShell script execution (`ExecutionPolicy`) is restricted.
 
 ---
 
-## 🚀 Quick Start
+## Features
 
-### Option 1: Run Instantly from GitHub (No Clone Required)
-Run the script directly in memory without changing execution policies or saving files locally:
+- **Double-Click Ready**: Opens PowerShell automatically with a clean Windows GUI popup to enter the domain name — no manual terminal setup required.
+- **Zero ExecutionPolicy Hassle**: Launches via `-ExecutionPolicy Bypass` in memory, so it works out of the box without admin rights or policy changes.
+- **Comprehensive DNS Inspection**: Queries `SOA`, `NS`, `A`, `AAAA`, `CNAME`, `MX`, `TXT`, `_dmarc`, `www`, plus DNSSEC (`DNSKEY`, `DS`, `NSEC3PARAM`, `RRSIG`).
+- **Native UDP CAA Lookup**: Sends a raw EDNS0/DNSSEC-enabled UDP packet to query `CAA` (Type 257) records directly.
+- **HTTPS & SSL Certificate Check**: Verifies HTTP status, TLS protocol version, certificate subject, issuer, and expiration countdown (including invalid or self-signed certificates).
+- **Dual Mode**: Use the GUI dialog on double-click, or pass arguments directly in PowerShell/CMD for fast CLI workflows.
+
+---
+
+## Quick Start
+
+### Option 1: Double-Click (GUI Mode)
+
+1. Double-click `dns-check.cmd`.
+2. A PowerShell window opens and displays the **Domain Name** input window.
+3. Enter a domain (e.g., `example.com`), optionally choose a DNS server or toggle flags, and click **Check Domain** (or press **Enter**).
+4. Review the color-coded results in the PowerShell console. Press **Enter** to check another domain, **R** to re-run, or **Q** to exit.
+
+### Option 2: Command-Line (PowerShell or CMD)
 
 ```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/<YOUR_USERNAME>/<YOUR_REPO>/main/digweb.ps1"))) example.com
+# Basic lookup (uses 8.8.8.8 by default)
+.\dns-check.cmd example.com
+
+# Query a specific DNS server
+.\dns-check.cmd example.com 1.1.1.1
+.\dns-check.cmd example.com ns1.example.com
+
+# Hide DNSSEC RRSIG records for cleaner output
+.\dns-check.cmd example.com -NoSig
+
+# Skip the HTTPS/SSL check
+.\dns-check.cmd example.com -NoHttps
+
+# Optional: register a global 'dns-check' alias in your PowerShell profile
+.\dns-check.cmd -Install
 ```
 
-### Option 2: Clone & Install Globally (Recommended)
-Clone the repository and run the built-in installer so you can call `digweb` from any folder:
+---
+
+## How to Upload Both Files to GitHub
+
+You can upload `dns-check.cmd` and `README.md` to a new GitHub repository using either the GitHub website or Git on the command line.
+
+### Method 1: Upload via GitHub Web Browser (Easiest)
+
+1. Sign in to [GitHub](https://github.com) and click **+** (top right) -> **New repository**.
+2. Enter a repository name (for example, `dns-check-tool`), choose **Public** or **Private**, and leave the checkboxes ("Add a README file", etc.) **unchecked**.
+3. Click **Create repository**.
+4. On the new repository page, click **uploading an existing file**.
+5. Drag and drop both `dns-check.cmd` and `README.md` into the upload area.
+6. Enter a commit message (e.g., `Initial commit: add dns-check tool and README`) and click **Commit changes**.
+
+### Method 2: Upload via Git CLI (PowerShell / Terminal)
+
+1. Create an empty repository on GitHub (do **not** initialize it with a README).
+2. Open PowerShell in the folder containing `dns-check.cmd` and `README.md`.
+3. Run the following commands (replace `<your-username>` and `<repo-name>` with your own):
 
 ```powershell
-git clone https://github.com/<YOUR_USERNAME>/<YOUR_REPO>.git
-cd <YOUR_REPO>
-powershell -ExecutionPolicy Bypass -File .\digweb.ps1 -Install
+git init
+git add dns-check.cmd README.md
+git commit -m "Initial commit: add DNS & SSL diagnostic tool"
+git branch -M main
+git remote add origin https://github.com/<your-username>/<repo-name>.git
+git push -u origin main
 ```
 
-Reload your PowerShell profile (or open a new terminal window):
-
-```powershell
-. $PROFILE
-digweb example.com
-```
+> **Tip:** To update the repository later after editing a file, run:
+> ```powershell
+> git add .
+> git commit -m "Update tool"
+> git push
+> ```
 
 ---
 
-## 📖 Usage Examples
+## Requirements
 
-```powershell
-# Standard lookup against Google Public DNS (8.8.8.8) + SSL check
-digweb example.com
-
-# Query a specific authoritative nameserver directly
-digweb example.com ns1.example.com
-
-# Hide DNSSEC RRSIG signature lines for a compact view
-digweb example.com -NoSig
-
-# Run DNS queries only (skip HTTPS and SSL certificate inspection)
-digweb example.com -NoHttps
-
-# View built-in PowerShell documentation
-Get-Help .\digweb.ps1 -Full
-```
+- Windows 10 or Windows 11 (uses built-in Windows PowerShell 5.1 and `.NET` / `System.Windows.Forms`).
+- No external modules, third-party packages, or administrator privileges required.
 
 ---
 
-## 🖥️ Sample Output
+## License
 
-```text
-  DIGWEB   example.com @8.8.8.8 (+dnssec)
-------------------------------------------------------------------------------
-example.com.              3600  IN  SOA        ns1.example.com. hostmaster.example.com. 2026112701 28800 7200 604800 86400
-example.com.              3600  IN  NS         ns1.example.com.
-example.com.              3600  IN  NS         ns2.example.com.
-example.com.              3600  IN  A          93.184.216.34
-example.com.              3600  IN  MX         10 mail.example.com.
-example.com.              3600  IN  TXT        "v=spf1 mx a ~all"
-_dmarc.example.com.       3600  IN  TXT        "v=DMARC1; p=quarantine;"
-example.com.              3600  IN  CAA        0 issue "letsencrypt.org"
-------------------------------------------------------------------------------
-  HTTPS / SSL CHECK
-  HTTP Status : 200 OK
-  TLS Version : Tls13
-  Cert Subject: CN=example.com
-  Cert Issuer : CN=R10, O=Let's Encrypt, C=US
-  Valid Until : 2027-02-20 12:00 (85 days left)
-------------------------------------------------------------------------------
-```
-
----
-
-## 📋 Requirements
-
-* **OS:** Windows 10 / Windows 11 / Windows Server 2016+
-* **Shell:** Windows PowerShell 5.1 or PowerShell 7+
-* **Permissions:** Standard user account (Administrator privileges are **not** required)
-
----
-
-## 📄 License
-
-MIT License — feel free to use, modify, and share.
+Free to use, modify, and distribute under the MIT License.
