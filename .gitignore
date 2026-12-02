@@ -1,0 +1,9 @@
+# Generated diagnostic reports
+exports/
+*.log
+!samples/*.log
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/

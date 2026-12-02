@@ -1,0 +1,18 @@
+<Configuration>
+  <!-- Windows Sandbox configuration for isolated SOC L1 Triage -->
+  <!-- Note: Windows Sandbox requires an absolute HostFolder path or env var (Win11 23H2+). -->
+  <!-- Tip: Double-click Start-SOC-Triage-Sandbox.bat to auto-generate this path from ANY folder! -->
+  <VGpu>Disable</VGpu>
+  <!-- Air-gapped by default for safe phishing & log triage. Change to Default if online DNS/RDAP is needed. -->
+  <Networking>Disable</Networking>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>%USERPROFILE%\Music\git\SOC-Triage-Toolkit</HostFolder>
+      <SandboxFolder>C:\SOC-Triage-Toolkit</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>cmd /c start "" "C:\SOC-Triage-Toolkit\Start-SOC-Triage.bat" -Mode OFFLINE</Command>
+  </LogonCommand>
+</Configuration>

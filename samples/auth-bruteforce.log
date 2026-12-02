@@ -1,0 +1,13 @@
+Dec  2 03:11:02 bastionsrv sshd[10412]: Invalid user admin from 198.51.100.23 port 51422
+Dec  2 03:11:04 bastionsrv sshd[10412]: Failed password for invalid user admin from 198.51.100.23 port 51422 ssh2
+Dec  2 03:11:07 bastionsrv sshd[10415]: Failed password for root from 198.51.100.23 port 51430 ssh2
+Dec  2 03:11:09 bastionsrv sshd[10418]: Failed password for root from 198.51.100.23 port 51435 ssh2
+Dec  2 03:11:11 bastionsrv sshd[10421]: Failed password for invalid user ubuntu from 198.51.100.23 port 51441 ssh2
+Dec  2 03:11:13 bastionsrv sshd[10424]: Failed password for invalid user deploy from 198.51.100.23 port 51449 ssh2
+Dec  2 03:11:15 bastionsrv sshd[10427]: Failed password for root from 198.51.100.23 port 51455 ssh2
+Dec  2 03:14:22 bastionsrv sshd[10490]: Failed password for invalid user test from 203.0.113.88 port 40211 ssh2
+Dec  2 03:14:25 bastionsrv sshd[10492]: Failed password for invalid user postgres from 203.0.113.88 port 40219 ssh2
+Dec  2 03:14:28 bastionsrv sshd[10494]: Failed password for invalid user oracle from 203.0.113.88 port 40225 ssh2
+Dec  2 03:14:31 bastionsrv sshd[10496]: Failed password for root from 203.0.113.88 port 40231 ssh2
+Dec  2 03:14:34 bastionsrv sshd[10498]: Failed password for root from 203.0.113.88 port 40239 ssh2
+Dec  2 08:05:10 bastionsrv sshd[11002]: Accepted publickey for soc-admin from 10.10.20.5 port 55102 ssh2
